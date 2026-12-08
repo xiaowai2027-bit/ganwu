@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>读后感本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f7f4; --card:#ffffff; --card2:#eef3ee; --ink:#1d2a22; --muted:#68766c;
+    --line:#dde5dd; --accent:#2f6b4f; --accent-ink:#ffffff; --accent-soft:#e2efe5;
+    --amber:#b06f24; --amber-soft:#f7ecdc; --danger:#b23a2e; --shadow:0 10px 30px rgba(29,42,34,.08);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1411; --card:#1a211c; --card2:#222b24; --ink:#e9efe9; --muted:#9aa79d;
+      --line:#2c362e; --accent:#7fc8a3; --accent-ink:#0f1a13; --accent-soft:#22392b;
+      --amber:#e0aa62; --amber-soft:#3a2e1c; --danger:#f08a7d; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding-bottom:calc(180px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    line-height:1.65;font-size:17px;touch-action:manipulation;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:48px}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 10px}
+
+  /* ---------- header ---------- */
+  .hero{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+  .hero h1{
+    font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;
+    font-size:clamp(26px,6vw,38px);line-height:1.2;margin:0 0 8px;letter-spacing:.01em;
+  }
+  .hero h1 .hl{color:var(--accent)}
+  .hero p{margin:0;color:var(--muted);max-width:34em;font-size:16px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:92px}
+  .stat b{display:block;font-family:"Noto Serif SC",serif;font-size:24px;line-height:1.15;color:var(--accent)}
+  .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky;top:0;z-index:20;margin:22px -16px 0;padding:10px 16px;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);
+    display:flex;gap:8px;flex-wrap:wrap;
+  }
+  .tab{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:10px 24px;border-radius:999px;font-weight:500;font-size:17px;
+  }
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .view{display:none;padding-top:16px}
+  .view.active{display:block}
+
+  /* ---------- search & tags ---------- */
+  .searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .search{flex:1 1 220px;position:relative}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+  .search input{
+    width:100%;padding:13px 14px 13px 40px;font-size:17px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);outline:none;min-height:52px;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:8px 16px;border-radius:999px;font-size:15px;min-height:44px;
+  }
+  .chip.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);font-weight:700}
+
+  /* ---------- entry cards ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .entry{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 18px 16px 22px;position:relative;cursor:pointer;text-align:left;width:100%;
+    box-shadow:var(--shadow);
+  }
+  .entry::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 4px 4px 0;
+    background:var(--spine,var(--accent));
+  }
+  .entry .meta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .entry .meta .book{color:var(--accent);font-weight:700}
+  .entry h3{font-family:"Noto Serif SC",serif;font-size:20px;margin:0 0 8px;line-height:1.35}
+  .entry .excerpt{
+    margin:0;color:var(--muted);font-size:14.5px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .entry .insight{
+    margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:9px 12px;
+    font-size:14px;font-weight:500;
+  }
+  .entry .insight::before{content:"一句话总结 · ";color:var(--accent);font-weight:700;font-size:12.5px}
+  .tagrow{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:12px;background:var(--card2);color:var(--muted);padding:2px 10px;border-radius:999px}
+  .empty{
+    text-align:center;color:var(--muted);padding:48px 20px;background:var(--card);
+    border:1px dashed var(--line);border-radius:var(--radius);
+  }
+  .empty b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:18px;display:block;margin-bottom:6px}
+
+  /* ---------- shelf ---------- */
+  .shelf{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:720px){.shelf{grid-template-columns:1fr 1fr}}
+  .bookcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;gap:16px;box-shadow:var(--shadow)}
+  .spine{
+    flex:0 0 52px;border-radius:6px 10px 10px 6px;color:#fff;min-height:150px;
+    display:flex;align-items:center;justify-content:center;padding:14px 0;
+    box-shadow:inset 4px 0 0 rgba(0,0,0,.22);
+  }
+  .spine span{writing-mode:vertical-rl;font-family:"Noto Serif SC",serif;font-weight:700;letter-spacing:.35em;font-size:16px}
+  .bookinfo{flex:1;min-width:0}
+  .bookinfo h3{font-family:"Noto Serif SC",serif;margin:2px 0 2px;font-size:20px}
+  .bookinfo .author{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+  .progress{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .progtext{font-size:13px;color:var(--muted)}
+  .progform{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .progform label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .progform input{width:80px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:48px;font-size:17px}
+  .btn{
+    border:1px solid var(--line);background:var(--card);border-radius:11px;
+    padding:8px 16px;font-weight:500;display:inline-flex;align-items:center;gap:7px;justify-content:center;
+  }
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .btn.ghost-danger{color:var(--danger);border-color:var(--line)}
+  .btn:active{transform:translateY(1px)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+  .panel h3{font-family:"Noto Serif SC",serif;margin:0 0 4px;font-size:18px}
+  .panel p.hint{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+  .formrow{display:flex;gap:10px;flex-wrap:wrap}
+  .field{flex:1 1 160px;display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:13px;color:var(--muted);font-weight:500}
+  .field input,.field textarea,.field select{
+    border:1px solid var(--line);border-radius:11px;background:var(--bg);
+    padding:12px 13px;outline:none;min-height:52px;width:100%;font-size:17px;
+  }
+  .field textarea{min-height:120px;resize:vertical;line-height:1.75}
+  .field input:focus,.field textarea:focus{border-color:var(--accent)}
+
+  /* ---------- review / quotes ---------- */
+  .review-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .review-card .q{font-family:"Noto Serif SC",serif;font-size:clamp(19px,4.5vw,25px);line-height:1.65;margin:10px 0}
+  .review-card .from{color:var(--muted);font-size:13.5px}
+  .review-prompts{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .review-prompts li{background:var(--card2);border-radius:10px;padding:10px 14px;font-size:14px}
+  .quotes{display:grid;gap:10px;margin-top:14px}
+  @media(min-width:720px){.quotes{grid-template-columns:1fr 1fr}}
+  .quote-item{background:var(--amber-soft);border-radius:14px;padding:16px 18px}
+  .quote-item p{margin:0;font-family:"Noto Serif SC",serif;font-size:16.5px;line-height:1.65}
+  .quote-item span{display:block;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  h2.section{font-family:"Noto Serif SC",serif;font-size:20px;margin:26px 0 4px}
+
+  /* ---------- backup ---------- */
+  .backup{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .backup .note{flex:1 1 240px;font-size:13px;color:var(--muted);margin:0}
+
+  /* ---------- bottom bar ---------- */
+  .bottombar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:color-mix(in srgb, var(--bg) 90%, transparent);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+  }
+  .bottombar .inner{max-width:1060px;margin:0 auto;display:flex;gap:10px}
+  .bottombar .btn{flex:1;padding:13px 16px;border-radius:14px;font-size:16px}
+  .bottombar .btn.primary{flex:1.6}
+
+  /* ---------- sheets ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;background:rgba(10,16,12,.55);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--bg);width:100%;max-width:760px;max-height:94dvh;overflow-y:auto;
+    border-radius:22px 22px 0 0;padding:20px 20px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  @media(min-width:720px){.overlay{align-items:center}.sheet{border-radius:22px;max-height:90dvh}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .sheet-head h2{font-family:"Noto Serif SC",serif;margin:0;font-size:22px}
+  .iconbtn{
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none;
+  }
+  .editor-grid{display:grid;gap:14px;padding-bottom:72px}
+  @media(min-width:640px){.editor-grid .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+  .promptchips{display:flex;gap:8px;flex-wrap:wrap}
+  .promptchips button{
+    border:1px dashed var(--accent);color:var(--accent);background:var(--accent-soft);
+    border-radius:999px;padding:9px 16px;font-size:15px;min-height:46px;font-weight:500;
+  }
+  .wordcount{font-size:12.5px;color:var(--muted);text-align:right}
+  .error{display:none;background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:500}
+  .error.show{display:block}
+  .sheet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;z-index:5}
+  .sheet-actions .btn{flex:1;padding:12px}
+
+  .detail-meta{color:var(--muted);font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .detail-quote{
+    font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.7;
+    background:var(--amber-soft);border-radius:14px;padding:16px 18px;margin:0 0 16px;
+  }
+  .detail-body{font-family:"Noto Serif SC","Songti SC",serif;font-size:17.5px;line-height:1.95;white-space:pre-wrap;margin:0}
+  .detail-block{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .detail-block b{color:var(--accent);font-size:13px;display:block;margin-bottom:4px}
+  .detail-block p{margin:0;font-size:15.5px}
+
+  .stars{display:flex;gap:4px}
+  .stars button{border:none;background:none;font-size:30px;line-height:1;padding:6px 4px;min-width:44px;min-height:48px;color:var(--line)}
+  .stars button.on{color:var(--amber)}
+  .starshow{color:var(--amber);letter-spacing:2px;font-size:15px}
+  .bookcard{cursor:pointer}
+  .latest{font-size:14px;color:var(--muted);margin-top:6px}
+  .bookfilter{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:500}
+  .bookfilter.show{display:flex}
+  .bookfilter button{margin-left:auto;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:999px;padding:6px 16px;min-height:44px;font-weight:700}
+  .toast{
+    position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);z-index:80;opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:14.5px;font-weight:500;
+    transition:opacity .25s,transform .25s;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:719px){
+    .wrap{padding-top:14px}
+    .hero{gap:12px}
+    .hero h1{margin-bottom:4px}
+    .hero p{font-size:15px}
+    .stat{padding:7px 13px}
+    .stat b{font-size:20px}
+    .tabs{margin-top:14px;padding-top:8px;padding-bottom:8px}
+    .view{padding-top:10px}
+    .empty{padding:26px 16px}
+    .panel{margin-top:12px;padding:16px}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>我的书架</h1>
+      <p>一本书一个档案。读完一段就写一篇感悟，合上书用自己的话讲一遍。</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="切换视图">
+    <button class="tab" role="tab" aria-selected="true" data-view="shelf">书架</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="entries">感悟</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="review">回顾</button>
+  </nav>
+
+  <!-- 感悟 -->
+  <section class="view" id="view-entries">
+    <div class="searchbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="searchInput" type="search" placeholder="搜书名、关键词、感悟……" aria-label="搜索感悟">
+      </div>
+    </div>
+    <div class="bookfilter" id="bookFilter"></div>
+    <div class="chips" id="tagChips"></div>
+    <div class="grid" id="entryGrid"></div>
+  </section>
+
+  <!-- 书架 -->
+  <section class="view active" id="view-shelf">
+    <div class="searchbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="shelfSearch" type="search" placeholder="搜书名或感悟内容……" aria-label="搜索书或感悟">
+      </div>
+    </div>
+    <div class="shelf" id="shelfGrid"></div>
+    <div class="panel">
+      <h3>添一本新书</h3>
+      <p class="hint">开始读一本新书时先放上书架，之后写感悟时直接选它就行。</p>
+      <div class="formrow">
+        <div class="field" style="flex:1 1 140px"><label for="newBookTitle">书名</label><input id="newBookTitle" placeholder="例如：小狗钱钱"></div>
+        <div class="field" style="flex:1 1 140px"><label for="newBookAuthor">作者</label><input id="newBookAuthor" placeholder="作者名"></div>
+        <div class="field" style="flex:0 1 130px"><label for="newBookTotal">总页数（可空）</label><input id="newBookTotal" type="number" min="0" inputmode="numeric" placeholder="如 320"></div>
+        <div class="field" style="flex:0 1 130px;justify-content:flex-end"><button class="btn primary" id="addBookBtn" type="button">放上书架</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 回顾 -->
+  <section class="view" id="view-review">
+    <div class="review-card" id="reviewCard"></div>
+    <h2 class="section">金句墙</h2>
+    <p style="color:var(--muted);margin:0;font-size:14px">你摘下来的每一句，都在这里。</p>
+    <div class="quotes" id="quoteWall"></div>
+  </section>
+
+  <!-- 备份 -->
+  <div class="panel">
+    <h3>备份你的感悟</h3>
+    <div class="backup">
+      <p class="note">感悟会自动保存在这台手机的浏览器里，刷新、关掉重开都不丢。换手机或清浏览器数据前，先导出备份文件，再在新设备导入恢复。</p>
+      <button class="btn" id="exportBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+        导出备份
+      </button>
+      <button class="btn" id="importBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0 4.5 4.5M12 3 7.5 7.5M4 20h16"/></svg>
+        导入备份
+      </button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="inner">
+    <button class="btn primary" id="writeBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5a2.8 2.8 0 1 1 4 4L8.5 20 3 21.5 4.5 16Z"/></svg>
+      写一篇感悟
+    </button>
+    <button class="btn" id="randomBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.7M13.5 9.7 16 6h4m0 0-3-3m3 3-3 3"/></svg>
+      随机回顾
+    </button>
+  </div>
+</div>
+
+<!-- 编辑器 -->
+<div class="overlay" id="editorOverlay" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="editorTitle">写一篇感悟</h2>
+      <button class="iconbtn" id="editorClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="editor-grid">
+      <div class="error" id="editorError"></div>
+      <div class="two">
+        <div class="field">
+          <label for="fBook">书名</label>
+          <input id="fBook" list="bookList" placeholder="正在读哪本书？">
+          <datalist id="bookList"></datalist>
+        </div>
+        <div class="field">
+          <label for="fAuthor">作者（新书才需要填）</label>
+          <input id="fAuthor" placeholder="作者名">
+        </div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="fPages">读到的页数范围</label>
+          <input id="fPages" placeholder="例如：第 7–20 页 / 第三章">
+        </div>
+        <div class="field">
+          <label for="fDate">日期</label>
+          <input id="fDate" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fTitle">给这篇感悟起个标题</label>
+        <input id="fTitle" placeholder="一句话说清你悟到了什么">
+      </div>
+      <div class="field">
+        <label for="fQuote">金句摘抄（可空）</label>
+        <input id="fQuote" placeholder="书里或你自己的一句话">
+      </div>
+      <div class="field">
+        <label>不知道从哪写起？点一个提示插进去</label>
+        <div class="promptchips">
+          <button type="button" data-prompt="这段讲了什么：">这段讲了什么</button>
+          <button type="button" data-prompt="最触动我的是：">最触动我的</button>
+          <button type="button" data-prompt="联系到我自己：">联系到我自己</button>
+          <button type="button" data-prompt="我不同意 / 没想通的是：">没想通的</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fBody">感悟正文</label>
+        <textarea id="fBody" placeholder="合上书，用你自己的话讲一遍……" style="min-height:180px"></textarea>
+        <div class="wordcount" id="wordCount">0 字</div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="fInsight">一句话总结</label>
+          <input id="fInsight" placeholder="浓缩成一句话">
+        </div>
+        <div class="field">
+          <label for="fAction">打算怎么做（可空）</label>
+          <input id="fAction" placeholder="落到生活里的一件小事">
+        </div>
+      </div>
+      <div class="field">
+        <label>评分（点星星，1–5 星）</label>
+        <div class="stars" id="starPicker" role="radiogroup" aria-label="评分"></div>
+      </div>
+      <div class="field">
+        <label for="fTags">标签（用逗号分开，可空）</label>
+        <input id="fTags" placeholder="例如：无我，奋斗">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn primary" id="saveBtn" type="button">保存这篇</button>
+        <button class="btn" id="cancelBtn" type="button">取消</button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted)">保存后会自动存进这台手机的浏览器，关掉重开还在。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 详情 -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="detailTitle"></h2>
+      <button class="iconbtn" id="detailClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div id="detailContent"></div>
+    <div class="sheet-actions" style="margin-top:20px">
+      <button class="btn primary" id="copyBtn" type="button">复制全文</button>
+      <button class="btn" id="editBtn" type="button">编辑</button>
+      <button class="btn ghost-danger" id="deleteBtn" type="button">删除</button>
+    </div>
+    <p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">复制全文后可以发给 lin，让他对照书本帮你评价。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var COLORS = ["#2f6b4f","#8a4b2a","#33526e","#6e3355","#7a6420","#3f5a36","#5b3a6e","#94502e"];
+
+  var state = {
+    books: [],
+    entries: []
+  };
+
+  /* 导入/读取的数据一律清洗：id 和文本转字符串，页数和评分转数字 */
+  function cleanState(data){
+    if (!data || !Array.isArray(data.books) || !Array.isArray(data.entries)) return null;
+    function str(v){ return v == null ? "" : String(v); }
+    function num(v){ var n = parseInt(v,10); return isNaN(n) || n < 0 ? 0 : n; }
+    return {
+      books: data.books.map(function(b, i){
+        b = b || {};
+        return {
+          id: str(b.id) || ("b" + i),
+          title: str(b.title),
+          author: str(b.author),
+          totalPages: num(b.totalPages),
+          currentPage: num(b.currentPage),
+          color: /^#[0-9a-fA-F]{3,8}$/.test(str(b.color)) ? str(b.color) : COLORS[i % COLORS.length]
+        };
+      }),
+      entries: data.entries.map(function(e, i){
+        e = e || {};
+        return {
+          id: str(e.id) || ("e" + i),
+          bookId: str(e.bookId),
+          pages: str(e.pages),
+          date: str(e.date),
+          title: str(e.title),
+          quote: str(e.quote),
+          body: str(e.body),
+          insight: str(e.insight),
+          rating: Math.min(5, num(e.rating)),
+          action: str(e.action),
+          tags: Array.isArray(e.tags) ? e.tags.map(str).filter(Boolean) : []
+        };
+      })
+    };
+  }
+
+  /* 长久保存：localStorage，刷新/关掉重开都不丢 */
+  var STORE_KEY = "du-hou-gan-ben-v1";
+  try {
+    var saved = localStorage.getItem(STORE_KEY);
+    if (saved) {
+      var cleaned = cleanState(JSON.parse(saved));
+      if (cleaned) state = cleaned;
+    }
+  } catch(err){}
+  function persist(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(err){}
+  }
+
+  var activeTag = "";
+  var activeBookId = "";
+  var shelfQuery = "";
+  var ratingValue = 0;
+  var query = "";
+  var editingId = null;
+  var detailId = null;
+  var reviewId = state.entries.length ? state.entries[0].id : null;
+  var deleteArmed = false;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function uid(){ return "x" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function bookById(id){ for (var i=0;i<state.books.length;i++) if (state.books[i].id===id) return state.books[i]; return null; }
+  function entryById(id){ for (var i=0;i<state.entries.length;i++) if (state.entries[i].id===id) return state.entries[i]; return null; }
+  function wordCount(s){ return String(s||"").replace(/\s/g,"").length; }
+  function todayStr(){
+    var d = new Date();
+    function p(n){ return (n<10?"0":"")+n; }
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  }
+  function fmtDate(s){
+    if (!s) return "";
+    var parts = s.split("-");
+    if (parts.length!==3) return s;
+    return parts[0]+" 年 "+parseInt(parts[1],10)+" 月 "+parseInt(parts[2],10)+" 日";
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- render ---------- */
+  function renderStats(){
+    var words = 0;
+    state.entries.forEach(function(e){ words += wordCount(e.body); });
+    $("stats").innerHTML =
+      '<div class="stat"><b>'+state.entries.length+'</b><span>篇感悟</span></div>'+
+      '<div class="stat"><b>'+state.books.length+'</b><span>本书在读</span></div>'+
+      '<div class="stat"><b>'+words+'</b><span>字感悟</span></div>';
+  }
+
+  function allTags(){
+    var seen = {}, out = [];
+    state.entries.forEach(function(e){ (e.tags||[]).forEach(function(t){ if(!seen[t]){seen[t]=1;out.push(t);} }); });
+    return out;
+  }
+
+  function renderTags(){
+    var tags = allTags();
+    var html = '<button type="button" class="chip'+(activeTag===""?" on":"")+'" data-tag="">全部</button>';
+    tags.forEach(function(t){
+      html += '<button type="button" class="chip'+(activeTag===t?" on":"")+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+    });
+    $("tagChips").innerHTML = html;
+    Array.prototype.forEach.call($("tagChips").querySelectorAll(".chip"), function(btn){
+      btn.addEventListener("click", function(){ activeTag = btn.getAttribute("data-tag"); renderTags(); renderEntries(); });
+    });
+  }
+
+  function filteredEntries(){
+    var q = query.trim().toLowerCase();
+    return state.entries.filter(function(e){
+      if (activeBookId && e.bookId !== activeBookId) return false;
+      if (activeTag && (e.tags||[]).indexOf(activeTag) === -1) return false;
+      if (!q) return true;
+      var b = bookById(e.bookId);
+      var hay = [e.title,e.body,e.quote,e.insight,e.pages,(e.tags||[]).join(" "),b?b.title:"",b?b.author:""].join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function starText(r){
+    if (!r) return "";
+    var out = "";
+    for (var i=1;i<=5;i++) out += (i<=r ? "★" : "☆");
+    return out;
+  }
+  function renderBookFilter(){
+    var box = $("bookFilter");
+    var b = activeBookId ? bookById(activeBookId) : null;
+    if (!b){ box.className = "bookfilter"; box.innerHTML = ""; return; }
+    var count = state.entries.filter(function(e){ return e.bookId===b.id; }).length;
+    box.className = "bookfilter show";
+    box.innerHTML = "<span>《"+esc(b.title)+"》的档案 · "+count+" 篇感悟</span>"+
+      '<button type="button" id="clearBookFilter">看全部</button>';
+    $("clearBookFilter").addEventListener("click", function(){
+      activeBookId = ""; renderBookFilter(); renderEntries();
+    });
+  }
+  function renderEntries(){
+    var list = filteredEntries();
+    var grid = $("entryGrid");
+    if (!list.length){
+      grid.innerHTML = '<div class="empty"><b>'+(state.entries.length ? "没有找到符合的感悟" : "还没有感悟")+'</b>'+
+        (state.entries.length ? "换个关键词或标签试试。" : "读完一段，点下面「写一篇感悟」，用自己的话讲一遍。")+'</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function(e){
+      var b = bookById(e.bookId);
+      return '<button type="button" class="entry" data-id="'+esc(e.id)+'" style="--spine:'+esc(b?b.color:"#2f6b4f")+'">'+
+        '<div class="meta"><span class="book">《'+esc(b?b.title:"未命名")+'》</span>'+
+        (e.pages ? '<span>'+esc(e.pages)+'</span>' : '')+
+        '<span>'+esc(fmtDate(e.date))+'</span>'+
+        (e.rating ? '<span class="starshow">'+starText(e.rating)+'</span>' : '')+'</div>'+
+        '<h3>'+esc(e.title || "未命名感悟")+'</h3>'+
+        '<p class="excerpt">'+esc(e.body)+'</p>'+
+        (e.insight ? '<div class="insight">'+esc(e.insight)+'</div>' : '')+
+        ((e.tags&&e.tags.length) ? '<div class="tagrow">'+e.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>' : '')+
+      '</button>';
+    }).join("");
+    Array.prototype.forEach.call(grid.querySelectorAll(".entry"), function(card){
+      card.addEventListener("click", function(){ openDetail(card.getAttribute("data-id")); });
+    });
+  }
+
+  function renderShelf(){
+    var grid = $("shelfGrid");
+    var sq = shelfQuery.trim().toLowerCase();
+    var books = state.books.filter(function(b){
+      if (!sq) return true;
+      if ((b.title+" "+(b.author||"")).toLowerCase().indexOf(sq) !== -1) return true;
+      return state.entries.some(function(e){
+        return e.bookId===b.id &&
+          (e.title+" "+e.body+" "+(e.quote||"")+" "+(e.insight||"")).toLowerCase().indexOf(sq) !== -1;
+      });
+    });
+    if (!books.length){
+      grid.innerHTML = '<div class="empty"><b>'+(state.books.length ? "没有找到这本书" : "书架还空着")+'</b>'+(state.books.length ? "换个关键词试试。" : "在下面添上你正在读的第一本书。")+'</div>';
+    } else {
+      grid.innerHTML = books.map(function(b){
+        var mine = state.entries.filter(function(e){ return e.bookId===b.id; });
+        var count = mine.length;
+        var latest = mine.reduce(function(acc,e){ return (!acc || e.date>acc) ? e.date : acc; }, "");
+        var pct = (b.totalPages>0) ? Math.min(100, Math.round(b.currentPage/b.totalPages*100)) : 0;
+        var prog = b.totalPages>0
+          ? '<div class="progress"><i style="width:'+pct+'%"></i></div><div class="progtext">读到第 '+b.currentPage+' / '+b.totalPages+' 页 · '+pct+'%</div>'
+          : '<div class="progtext">'+(b.currentPage>0 ? "读到第 "+b.currentPage+" 页" : "还没开始读")+'</div>';
+        return '<div class="bookcard" data-book="'+esc(b.id)+'" role="button" tabindex="0" aria-label="打开《'+esc(b.title)+'》的感悟档案">'+
+          '<div class="spine" style="background:'+esc(b.color)+'"><span>'+esc(b.title)+'</span></div>'+
+          '<div class="bookinfo">'+
+            '<h3>《'+esc(b.title)+'》</h3>'+
+            '<p class="author">'+esc(b.author||"作者未填")+'</p>'+
+            '<div class="latest">'+count+' 篇感悟'+(latest ? ' · 最近一篇 '+esc(fmtDate(latest)) : ' · 还没写感悟')+'</div>'+
+            prog+
+            '<div class="progform">'+
+              '<label>读到第 <input type="number" min="0" inputmode="numeric" value="'+esc(b.currentPage||0)+'" data-cur="'+esc(b.id)+'" aria-label="当前页数"> 页</label>'+
+              '<label>共 <input type="number" min="0" inputmode="numeric" value="'+esc(b.totalPages||"")+'" placeholder="总页数" data-total="'+esc(b.id)+'" aria-label="总页数"> 页</label>'+
+              '<button type="button" class="btn" data-saveprog="'+esc(b.id)+'">更新进度</button>'+
+            '</div>'+
+          '</div></div>';
+      }).join("");
+      Array.prototype.forEach.call(grid.querySelectorAll(".bookcard"), function(card){
+        card.addEventListener("click", function(ev){
+          if (ev.target.closest("input,button,label")) return;
+          activeBookId = card.getAttribute("data-book");
+          renderBookFilter(); renderEntries(); switchView("entries");
+        });
+      });
+      Array.prototype.forEach.call(grid.querySelectorAll("[data-saveprog]"), function(btn){
+        btn.addEventListener("click", function(){
+          var id = btn.getAttribute("data-saveprog");
+          var b = bookById(id); if (!b) return;
+          var cur = grid.querySelector('[data-cur="'+id+'"]');
+          var tot = grid.querySelector('[data-total="'+id+'"]');
+          b.currentPage = Math.max(0, parseInt(cur.value,10)||0);
+          b.totalPages = Math.max(0, parseInt(tot.value,10)||0);
+          renderAll();
+          toast("《"+b.title+"》进度已更新到第 "+b.currentPage+" 页");
+        });
+      });
+    }
+    $("bookList").innerHTML = state.books.map(function(b){ return '<option value="'+esc(b.title)+'">'; }).join("");
+  }
+
+  function renderReview(){
+    var card = $("reviewCard");
+    var e = entryById(reviewId) || state.entries[0];
+    if (!e){
+      card.innerHTML = '<p class="q">写下第一篇感悟后，这里会随机翻出旧篇章让你重读。</p>';
+    } else {
+      reviewId = e.id;
+      var b = bookById(e.bookId);
+      card.innerHTML =
+        '<div class="from">随机翻到 · 《'+esc(b?b.title:"")+'》'+(e.pages?" "+esc(e.pages):"")+' · '+esc(fmtDate(e.date))+'</div>'+
+        '<p class="q">“'+esc(e.insight || e.quote || e.title)+'”</p>'+
+        '<p style="margin:0;color:var(--muted);font-size:14.5px">'+esc(e.body.slice(0,140))+(e.body.length>140?"……":"")+'</p>'+
+        '<ul class="review-prompts">'+
+          '<li>现在重读这句，还认同吗？哪里想改？</li>'+
+          '<li>这段时间里，有没有哪件事印证了它？</li>'+
+          '<li>如果只能留一句给以后的自己，留哪句？</li>'+
+        '</ul>'+
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'+
+          '<button type="button" class="btn primary" id="reviewOpen">打开全文</button>'+
+          '<button type="button" class="btn" id="reviewNext">再翻一篇</button>'+
+        '</div>';
+      $("reviewOpen").addEventListener("click", function(){ openDetail(e.id); });
+      $("reviewNext").addEventListener("click", randomReview);
+    }
+    var quotes = state.entries.filter(function(x){ return x.quote; });
+    $("quoteWall").innerHTML = quotes.length ? quotes.map(function(x){
+      var b = bookById(x.bookId);
+      return '<div class="quote-item"><p>“'+esc(x.quote)+'”</p><span>《'+esc(b?b.title:"")+'》'+(x.pages?" · "+esc(x.pages):"")+' · '+esc(fmtDate(x.date))+'</span></div>';
+    }).join("") : '<div class="empty"><b>金句墙还空着</b>写感悟时摘一句触动你的话，就会贴到这里。</div>';
+  }
+
+  function renderAll(){ persist(); renderStats(); renderTags(); renderBookFilter(); renderEntries(); renderShelf(); renderReview(); }
+
+  function randomReview(){
+    if (!state.entries.length){ toast("还没有感悟，先写一篇吧"); return; }
+    var pool = state.entries.filter(function(e){ return e.id !== reviewId; });
+    if (!pool.length) pool = state.entries;
+    reviewId = pool[Math.floor(Math.random()*pool.length)].id;
+    switchView("review");
+    renderReview();
+  }
+
+  /* ---------- tabs ---------- */
+  function switchView(name){
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+      t.setAttribute("aria-selected", t.getAttribute("data-view")===name ? "true" : "false");
+    });
+    ["entries","shelf","review"].forEach(function(v){
+      $("view-"+v).classList.toggle("active", v===name);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+    t.addEventListener("click", function(){ switchView(t.getAttribute("data-view")); });
+  });
+  $("searchInput").addEventListener("input", function(){ query = this.value; renderEntries(); });
+  $("shelfSearch").addEventListener("input", function(){ shelfQuery = this.value; renderShelf(); });
+  $("randomBtn").addEventListener("click", randomReview);
+
+  /* ---------- editor ---------- */
+  function renderStars(){
+    var html = "";
+    for (var i=1;i<=5;i++){
+      html += '<button type="button" role="radio" aria-checked="'+(ratingValue===i)+'" aria-label="'+i+' 星" data-star="'+i+'" class="'+(i<=ratingValue?"on":"")+'">★</button>';
+    }
+    $("starPicker").innerHTML = html;
+    Array.prototype.forEach.call($("starPicker").querySelectorAll("[data-star]"), function(btn){
+      btn.addEventListener("click", function(){
+        var v = parseInt(btn.getAttribute("data-star"),10);
+        ratingValue = (ratingValue===v) ? 0 : v;
+        renderStars();
+      });
+    });
+  }
+  function openEditor(entry){
+    editingId = entry ? entry.id : null;
+    $("editorTitle").textContent = entry ? "编辑感悟" : "写一篇感悟";
+    $("editorError").className = "error";
+    var b = entry ? bookById(entry.bookId) : null;
+    $("fBook").value = b ? b.title : (state.books.length===1 ? state.books[0].title : "");
+    $("fAuthor").value = "";
+    $("fPages").value = entry ? (entry.pages||"") : "";
+    $("fDate").value = entry ? (entry.date||todayStr()) : todayStr();
+    $("fTitle").value = entry ? (entry.title||"") : "";
+    $("fQuote").value = entry ? (entry.quote||"") : "";
+    $("fBody").value = entry ? (entry.body||"") : "";
+    $("fInsight").value = entry ? (entry.insight||"") : "";
+    $("fAction").value = entry ? (entry.action||"") : "";
+    $("fTags").value = entry ? (entry.tags||[]).join("，") : "";
+    ratingValue = entry ? (entry.rating||0) : 0;
+    renderStars();
+    updateWordCount();
+    $("editorOverlay").classList.add("open");
+    setTimeout(function(){ (entry ? $("fBody") : $("fTitle")).focus(); }, 60);
+  }
+  function closeEditor(){ $("editorOverlay").classList.remove("open"); }
+  function updateWordCount(){ $("wordCount").textContent = wordCount($("fBody").value) + " 字"; }
+  $("fBody").addEventListener("input", updateWordCount);
+  $("writeBtn").addEventListener("click", function(){ openEditor(null); });
+  $("editorClose").addEventListener("click", closeEditor);
+  $("cancelBtn").addEventListener("click", closeEditor);
+  $("editorOverlay").addEventListener("click", function(ev){ if (ev.target===this) closeEditor(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-prompt]"), function(btn){
+    btn.addEventListener("click", function(){
+      var ta = $("fBody");
+      var prefix = (ta.value && !/\n$/.test(ta.value) ? "\n" : "") + btn.getAttribute("data-prompt");
+      ta.value += prefix;
+      updateWordCount();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    });
+  });
+
+  $("saveBtn").addEventListener("click", function(){
+    var bookTitle = $("fBook").value.trim();
+    var body = $("fBody").value.trim();
+    var err = $("editorError");
+    if (!bookTitle || !body){
+      err.textContent = !bookTitle ? "先填书名——这篇感悟是哪本书的？" : "正文还空着，合上书用自己的话写几句吧。";
+      err.className = "error show";
+      return;
+    }
+    var book = null;
+    for (var i=0;i<state.books.length;i++) if (state.books[i].title===bookTitle) book = state.books[i];
+    if (!book){
+      book = { id:uid(), title:bookTitle, author:$("fAuthor").value.trim(), totalPages:0, currentPage:0,
+               color:COLORS[state.books.length % COLORS.length] };
+      state.books.push(book);
+    } else if ($("fAuthor").value.trim() && !book.author){
+      book.author = $("fAuthor").value.trim();
+    }
+    var data = {
+      bookId: book.id,
+      pages: $("fPages").value.trim(),
+      date: $("fDate").value || todayStr(),
+      title: $("fTitle").value.trim() || "未命名感悟",
+      quote: $("fQuote").value.trim(),
+      body: body,
+      insight: $("fInsight").value.trim(),
+      rating: ratingValue,
+      action: $("fAction").value.trim(),
+      tags: $("fTags").value.split(/[,，、\s]+/).map(function(s){return s.trim();}).filter(Boolean)
+    };
+    /* 从「第 X 页」里顺手更新阅读进度 */
+    var m = data.pages.match(/(\d+)\s*(?:页|$)/g);
+    if (m && m.length){
+      var last = parseInt(m[m.length-1],10);
+      if (!isNaN(last) && last > (book.currentPage||0)) book.currentPage = last;
+    }
+    if (editingId){
+      var e = entryById(editingId);
+      if (e) { for (var k in data) e[k] = data[k]; }
+      toast("已保存修改");
+    } else {
+      data.id = uid();
+      state.entries.unshift(data);
+      reviewId = data.id;
+      toast("写好了 · 共 "+wordCount(body)+" 字，已保存在这台手机里");
+    }
+    activeBookId = book.id;
+    closeEditor();
+    renderAll();
+    switchView("entries");
+  });
+
+  /* ---------- detail ---------- */
+  function openDetail(id){
+    var e = entryById(id); if (!e) return;
+    detailId = id; deleteArmed = false;
+    $("deleteBtn").textContent = "删除";
+    var b = bookById(e.bookId);
+    $("detailTitle").textContent = e.title || "未命名感悟";
+    $("detailContent").innerHTML =
+      '<div class="detail-meta"><span>《'+esc(b?b.title:"")+'》'+(b&&b.author?" · "+esc(b.author):"")+'</span>'+
+      (e.pages?'<span>'+esc(e.pages)+'</span>':'')+'<span>'+esc(fmtDate(e.date))+'</span>'+
+      '<span>'+wordCount(e.body)+' 字</span>'+
+      (e.rating ? '<span class="starshow">'+starText(e.rating)+'</span>' : '')+'</div>'+
+      (e.quote ? '<p class="detail-quote">“'+esc(e.quote)+'”</p>' : '')+
+      '<p class="detail-body">'+esc(e.body)+'</p>'+
+      (e.insight ? '<div class="detail-block"><b>一句话总结</b><p>'+esc(e.insight)+'</p></div>' : '')+
+      (e.action ? '<div class="detail-block"><b>打算怎么做</b><p>'+esc(e.action)+'</p></div>' : '')+
+      ((e.tags&&e.tags.length) ? '<div class="tagrow">'+e.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>' : '');
+    $("detailOverlay").classList.add("open");
+  }
+  function closeDetail(){ $("detailOverlay").classList.remove("open"); }
+  $("detailClose").addEventListener("click", closeDetail);
+  $("detailOverlay").addEventListener("click", function(ev){ if (ev.target===this) closeDetail(); });
+  $("editBtn").addEventListener("click", function(){
+    var e = entryById(detailId); closeDetail(); if (e) openEditor(e);
+  });
+  $("deleteBtn").addEventListener("click", function(){
+    if (!deleteArmed){
+      deleteArmed = true;
+      this.textContent = "确认删除？";
+      toast("再点一次就真的删掉了");
+      return;
+    }
+    state.entries = state.entries.filter(function(e){ return e.id !== detailId; });
+    if (reviewId === detailId) reviewId = state.entries.length ? state.entries[0].id : null;
+    closeDetail(); renderAll(); toast("已删除这篇感悟");
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var e = entryById(detailId); if (!e) return;
+    var b = bookById(e.bookId);
+    var text = "《"+(b?b.title:"")+"》"+(e.pages?" "+e.pages:"")+"感悟\n"+(e.title||"")+"\n\n"+e.body+
+      (e.insight ? "\n\n一句话总结："+e.insight : "")+
+      (e.action ? "\n打算怎么做："+e.action : "");
+    function done(){ toast("已复制，可以发给 lin 评价了"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(err){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- shelf add book ---------- */
+  $("addBookBtn").addEventListener("click", function(){
+    var title = $("newBookTitle").value.trim();
+    if (!title){ toast("先填书名"); $("newBookTitle").focus(); return; }
+    for (var i=0;i<state.books.length;i++){
+      if (state.books[i].title === title){ toast("《"+title+"》已经在书架上了"); return; }
+    }
+    state.books.push({
+      id: uid(), title: title, author: $("newBookAuthor").value.trim(),
+      totalPages: Math.max(0, parseInt($("newBookTotal").value,10)||0),
+      currentPage: 0, color: COLORS[state.books.length % COLORS.length]
+    });
+    $("newBookTitle").value = ""; $("newBookAuthor").value = ""; $("newBookTotal").value = "";
+    renderAll();
+    toast("《"+title+"》已放上书架");
+  });
+
+  /* ---------- backup ---------- */
+  $("exportBtn").addEventListener("click", function(){
+    var payload = { app:"du-hou-gan-ben", version:1, exportedAt:new Date().toISOString(),
+                    books:state.books, entries:state.entries };
+    var blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "读后感本备份-" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast("备份已导出，存好这个文件");
+  });
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var data = cleanState(JSON.parse(String(reader.result)));
+        if (!data) throw new Error("bad");
+        state.books = data.books;
+        state.entries = data.entries;
+        activeTag = ""; activeBookId = ""; query = ""; shelfQuery = ""; $("searchInput").value = ""; $("shelfSearch").value = "";
+        reviewId = state.entries.length ? state.entries[0].id : null;
+        renderAll(); switchView("entries");
+        toast("导入成功 · "+state.entries.length+" 篇感悟回来了");
+      } catch(err){
+        toast("这个文件读不了，确认是读后感本的备份文件");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  /* 锁定缩放：双击、双指捏合都不放大缩小 */
+  document.addEventListener("gesturestart", function(ev){ ev.preventDefault(); }, {passive:false});
+  document.addEventListener("gesturechange", function(ev){ ev.preventDefault(); }, {passive:false});
+  document.addEventListener("dblclick", function(ev){ ev.preventDefault(); }, {passive:false});
+  document.addEventListener("touchstart", function(ev){
+    if (ev.touches && ev.touches.length > 1) ev.preventDefault();
+  }, {passive:false});
+  document.addEventListener("touchmove", function(ev){
+    if (ev.touches && ev.touches.length > 1) ev.preventDefault();
+  }, {passive:false});
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
